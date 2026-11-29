@@ -6,17 +6,7 @@ export function createPostHandlers(service: PostService) {
   return {
     async getAllPosts(req: Request, res: Response) {
       const { category, take } = req.query;
-      let limit: number | undefined;
-
-      if (take !== undefined) {
-        limit = Number(take);
-
-        if (!Number.isInteger(limit) || limit < 0) {
-          return res.status(422).json({
-            message: "Invalid take parameter",
-          });
-        }
-      }
+      const limit = take === undefined ? undefined : Number(take);
 
       const posts = await service.getPosts(
         typeof category === "string" ? category : undefined,
@@ -28,12 +18,6 @@ export function createPostHandlers(service: PostService) {
 
     async getPost(req: Request, res: Response) {
       const id = Number(req.params.id);
-
-      if (!Number.isInteger(id) || id <= 0) {
-        return res.status(400).json({
-          message: "Invalid post id",
-        });
-      }
 
       const post = await service.getPostById(id);
 
@@ -48,27 +32,6 @@ export function createPostHandlers(service: PostService) {
 
     async postPost(req: Request<object, object, CreatePostDto>, res: Response) {
       const { title, content, categoryId } = req.body;
-
-      if (
-        typeof title !== "string" ||
-        title.trim() === "" ||
-        typeof content !== "string" ||
-        content.trim() === ""
-      ) {
-        return res.status(422).json({
-          message: "Invalid post data",
-        });
-      }
-
-      if (
-        typeof categoryId !== "number" ||
-        !Number.isInteger(categoryId) ||
-        categoryId <= 0
-      ) {
-        return res.status(400).json({
-          message: "Invalid categoryId",
-        });
-      }
 
       const newPost = {
         title: title.trim(),

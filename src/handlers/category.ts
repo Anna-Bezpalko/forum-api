@@ -16,14 +16,9 @@ export function createCategoryHandlers(service: CategoryService) {
         });
       }
     },
+
     async getCategory(req: Request, res: Response) {
       const id = Number(req.params.id);
-
-      if (!Number.isInteger(id) || id <= 0) {
-        return res.status(400).json({
-          message: "Invalid category id",
-        });
-      }
 
       try {
         const category = await service.getCategoryById(id);
@@ -48,12 +43,6 @@ export function createCategoryHandlers(service: CategoryService) {
     ) {
       const { name } = req.body;
 
-      if (typeof name !== "string" || name.trim() === "") {
-        return res.status(422).json({
-          message: "Invalid category data",
-        });
-      }
-
       try {
         const category = await service.createCategory({
           name: name.trim(),
@@ -63,6 +52,7 @@ export function createCategoryHandlers(service: CategoryService) {
       } catch (error) {
         console.error(error);
         const message = error instanceof Error ? error.message : "";
+
         if (/unique|duplicate/i.test(message)) {
           return res.status(409).json({
             message: "Category already exists",

@@ -6,18 +6,6 @@ export function createUserHandlers(service: UserService) {
   return {
     async register(req: Request, res: Response) {
       const { name, email, password } = req.body;
-      if (
-        typeof name !== "string" ||
-        name.trim() === "" ||
-        typeof email !== "string" ||
-        email.trim() === "" ||
-        typeof password !== "string" ||
-        password.length < 6
-      ) {
-        return res.status(422).json({
-          message: "Invalid registration data",
-        });
-      }
 
       try {
         const user = await service.register({
@@ -51,15 +39,6 @@ export function createUserHandlers(service: UserService) {
 
     async login(req: Request, res: Response) {
       const { email, password } = req.body;
-
-      if (
-        typeof email !== "string" ||
-        email.trim() === "" ||
-        typeof password !== "string" ||
-        password === ""
-      ) {
-        return res.status(422).json({ message: "Invalid login data" });
-      }
 
       try {
         const tokens = await service.login(

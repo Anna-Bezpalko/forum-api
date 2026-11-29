@@ -1,7 +1,9 @@
 import { Router } from "express";
 import { COOKIES, ROUTES } from "../constants/index.js";
+import { loginSchema, registerSchema } from "../dto/auth.js";
 import { createUserHandlers } from "../handlers/user.js";
 import { createRequireAuth } from "../middleware/requireAuth.js";
+import { validate } from "../middleware/validate.js";
 import type { UserService } from "../services/user.js";
 import { clearAuthCookies, setAuthCookies } from "../utils/authCookies.js";
 import type { JwtService } from "../utils/jwt.js";
@@ -11,8 +13,9 @@ export function createUserRouter(service: UserService, jwtService: JwtService) {
   const requireAuth = createRequireAuth(jwtService);
   const { register, login } = createUserHandlers(service);
 
-  router.post(ROUTES.register, register);
-  router.post(ROUTES.login, login);
+  router.post(ROUTES.register, validate({ body: registerSchema }), register);
+
+  router.post(ROUTES.login, validate({ body: loginSchema }), login);
 
   router.get(ROUTES.me, requireAuth, async (_req, res) => {
     const user = await service.me(res.locals.userId);
